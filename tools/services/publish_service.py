@@ -27,7 +27,7 @@ def make_extension(font_flavor: FontFlavor) -> None:
                 continue
 
             file.write(file_path, arc_path)
-    print(f"Make extension: '{extension_file_path}'")
+    print(f'Make extension: {str(extension_file_path)!r}')
 
 
 def make_itchio_readme() -> None:
@@ -38,4 +38,4 @@ def make_itchio_readme() -> None:
     paths.RELEASES_DIR.mkdir(parents=True, exist_ok=True)
     html_file_path = paths.RELEASES_DIR.joinpath('itchio-readme.html')
     html_file_path.write_text(f'{html}\n', 'utf-8')
-    print(f"Make itch.io readme: '{html_file_path}'")
+    print(f'Make itch.io readme: {str(html_file_path)!r}')

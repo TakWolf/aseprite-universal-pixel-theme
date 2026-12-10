@@ -227,4 +227,4 @@ def make_theme(font_flavor: FontFlavor) -> None:
     _modify_fonts(data_dir, 8, 7, -1)
     _modify_sheet_png(data_dir, False)
     _modify_sheet_png(data_dir, True)
-    print(f"Make theme: '{data_dir}'")
+    print(f'Make theme: {str(data_dir)!r}')
