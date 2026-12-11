@@ -1,9 +1,8 @@
 import shutil
 from pathlib import Path
+from xml.etree import ElementTree as ET
 
 from fontTools.ttLib import TTFont
-from lxml import etree
-from lxml.etree import XMLParser, Element, SubElement
 from png import PngImage, PngHeader, PngColorType
 
 from tools.config import paths
@@ -38,7 +37,7 @@ def _copy_others(data_dir: Path) -> None:
     paths.STATIC_ASSETS_DIR.joinpath('package.json').copy_into(data_dir)
 
 
-def _xml_get_child_element_by_id(parent: Element, id_name: str) -> Element:
+def _xml_get_child_element_by_id(parent: ET.Element, id_name: str) -> ET.Element:
     for child in parent:
         if 'id' not in child.attrib:
             continue
@@ -49,22 +48,23 @@ def _xml_get_child_element_by_id(parent: Element, id_name: str) -> Element:
 
 def _modify_theme_xml(path: Path, theme_name: str, relative_path: str, font_flavor: FontFlavor) -> None:
     # 读取主题
-    elem_root = etree.parse(path, XMLParser(remove_blank_text=True)).getroot()
+    parser = ET.XMLParser(target=ET.TreeBuilder(insert_comments=True))
+    elem_root = ET.parse(path, parser).getroot()
     elem_root.set('name', theme_name)
 
     # -------
     # 补充作者
-    elem_authors = elem_root.xpath('/theme/authors')[0]
+    elem_authors = elem_root.findall('authors')[0]
 
-    elem_author_takwolf = SubElement(elem_authors, 'author')
+    elem_author_takwolf = ET.SubElement(elem_authors, 'author')
     elem_author_takwolf.set('name', 'TakWolf')
     elem_author_takwolf.set('url', 'https://takwolf.com')
 
     # -------
     # 修改字体
-    elem_fonts = elem_root.xpath('/theme/fonts')[0]
+    elem_fonts = elem_root.findall('fonts')[0]
 
-    elem_font_10px = Element('font')
+    elem_font_10px = ET.Element('font')
     elem_font_10px.set('name', 'fusion-pixel-10px-proportional')
     elem_font_10px.set('type', 'truetype')
     elem_font_10px.set('antialias', 'false')
@@ -72,7 +72,7 @@ def _modify_theme_xml(path: Path, theme_name: str, relative_path: str, font_flav
     elem_font_10px.set('file', f'{relative_path}/fonts/10/fusion-pixel-10px-proportional-{font_flavor}.ttf')
     elem_fonts.insert(0, elem_font_10px)
 
-    elem_font_8px = Element('font')
+    elem_font_8px = ET.Element('font')
     elem_font_8px.set('name', 'fusion-pixel-8px-proportional')
     elem_font_8px.set('type', 'truetype')
     elem_font_8px.set('antialias', 'false')
@@ -91,17 +91,17 @@ def _modify_theme_xml(path: Path, theme_name: str, relative_path: str, font_flav
 
     # -------
     # 修复属性
-    elem_dimensions = elem_root.xpath('/theme/dimensions')[0]
+    elem_dimensions = elem_root.findall('dimensions')[0]
 
     elem_dim_tabs_height = _xml_get_child_element_by_id(elem_dimensions, 'tabs_height')
     elem_dim_tabs_height.set('value', '19')
 
-    elem_parts = elem_root.xpath('/theme/parts')[0]
+    elem_parts = elem_root.findall('parts')[0]
 
     elem_part_window = _xml_get_child_element_by_id(elem_parts, 'window')
     elem_part_window.set('h1', '18')
 
-    elem_styles = elem_root.xpath('/theme/styles')[0]
+    elem_styles = elem_root.findall('styles')[0]
 
     elem_style_window_with_title = _xml_get_child_element_by_id(elem_styles, 'window_with_title')
     elem_style_window_with_title.set('border-top', '18')
@@ -125,8 +125,8 @@ def _modify_theme_xml(path: Path, theme_name: str, relative_path: str, font_flav
     elem_style_window_help_button.set('margin-top', '4')
 
     # 写入主题
-    etree.indent(elem_root, space='    ')
-    xml_str = etree.tostring(elem_root, encoding='utf-8', doctype='<?xml version="1.0" encoding="utf-8" ?>') + b'\n'
+    ET.indent(elem_root, space='    ')
+    xml_str = ET.tostring(elem_root, encoding='utf-8', xml_declaration=True) + b'\n'
     path.write_bytes(xml_str)
 
 
